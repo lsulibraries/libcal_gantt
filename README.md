@@ -74,7 +74,35 @@ composer require lsulibraries/libcal_gantt:dev-main
 | Building hours *(optional)* | An Hours feed URL, plus an optional feed URL and location ID (`lid`) for each row |
 | Daily weather *(optional)* | Turn it on and enter a latitude/longitude. The contact address defaults to the site email. Days 8–16 (day carousel) use the same coordinate with Open-Meteo; nothing else to set. |
 | Wikipedia "On this day" *(optional)* | Tick **Show Wikipedia "On this day" facts on empty days** |
+| News and events | Calendar IDs (default 8030), category names (default `Special Collections`), the campus IDs used while no upcoming event has one of those categories (default 262), and days to look ahead (120). Read by a theme through the `libcal_gantt.news_events` service. |
 | Advanced | Max events per request, and the events cache lifetime |
+
+### For themes: next events and the latest Instagram post
+
+Two services a theme can call when it builds a page section:
+
+- `libcal_gantt.news_events` → `upcoming($limit)` returns the next events
+  picked by the News and events settings, each with the day's forecast when
+  it is 16 days away or less (the same weather service as the day carousel,
+  so Open-Meteo days carry `source: open-meteo` and need its credit).
+- `libcal_gantt.instagram` → `latest()` returns the post the last pull saved
+  (caption, permalink, date, and a local copy of its picture), or `NULL`. Add
+  the cache tag `libcal_gantt:instagram` to anything that shows it.
+
+**Instagram pull.** The Instagram API needs a long-lived token for a Business
+or Creator account (Instagram API with Instagram Login). Put the token alone
+in a file outside the web root, readable only by the deploy user
+(`chmod 600`), and run the pull from that user's crontab, hourly:
+
+```bash
+drush php:script <module dir>/scripts/instagram_pull.php -- token=<token file>
+```
+
+Add `dry=1` to see what it would do. The pull refreshes the token weekly and
+writes it back to the same file, so it stays valid as long as cron runs; after
+60 days without a pull it expires and a new one has to be generated. It saves
+the newest picture under `public://libcal_gantt/instagram/` and keeps only
+that one. Any failure keeps the last saved post.
 
 ### Placing the block
 
@@ -127,6 +155,8 @@ category tag is shown. To change that, edit `CATEGORY_ALLOWLIST` in
 - The client secret is stored in Drupal config. Don't commit a config export
   that contains it. For production, consider the
   [Key module](https://www.drupal.org/project/key).
+- The Instagram token is never stored in config or the database: only the
+  token file holds it, and only the cron pull reads it.
 - `/libcal-gantt/events` is public on purpose. It only returns event and hours
   data that LibCal already publishes.
 

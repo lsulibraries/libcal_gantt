@@ -298,6 +298,41 @@ class SettingsForm extends ConfigFormBase {
       ],
     ];
 
+    $form['news'] = [
+      '#type' => 'details',
+      '#title' => $this->t('News and events'),
+      '#description' => $this->t('The next few events for a page section, such as Special Collections’ News and events. Events with one of the categories below are shown; while no upcoming event has one, every event at the listed libraries is shown instead.'),
+    ];
+
+    $form['news']['news_calendar_ids'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Calendar IDs'),
+      '#default_value' => $config->get('news_calendar_ids') ?? '8030',
+      '#description' => $this->t('LibCal calendar IDs to read, comma-separated (8030 is Events & Programming).'),
+    ];
+
+    $form['news']['news_categories'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Categories'),
+      '#default_value' => $config->get('news_categories') ?? 'Special Collections',
+      '#description' => $this->t('LibCal category names, comma-separated, as they appear in LibCal (capitals don’t matter).'),
+    ];
+
+    $form['news']['news_campus_ids'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Libraries while untagged'),
+      '#default_value' => $config->get('news_campus_ids') ?? '262',
+      '#description' => $this->t('LibCal campus IDs, comma-separated (262 is Hill Memorial Library). Used only while no upcoming event has one of the categories.'),
+    ];
+
+    $form['news']['news_days'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Days to look ahead'),
+      '#default_value' => $config->get('news_days') ?: 120,
+      '#min' => 7,
+      '#max' => 365,
+    ];
+
     $form['advanced'] = [
       '#type' => 'details',
       '#title' => $this->t('Advanced'),
@@ -389,7 +424,11 @@ class SettingsForm extends ConfigFormBase {
       ->set('weather_contact', trim((string) $form_state->getValue('weather_contact')))
       ->set('weather_cache_ttl', (int) $form_state->getValue('weather_cache_ttl'))
       ->set('show_on_this_day', (bool) $form_state->getValue('show_on_this_day'))
-      ->set('on_this_day_cache_ttl', (int) $form_state->getValue('on_this_day_cache_ttl'));
+      ->set('on_this_day_cache_ttl', (int) $form_state->getValue('on_this_day_cache_ttl'))
+      ->set('news_calendar_ids', trim((string) $form_state->getValue('news_calendar_ids')))
+      ->set('news_categories', trim((string) $form_state->getValue('news_categories')))
+      ->set('news_campus_ids', trim((string) $form_state->getValue('news_campus_ids')))
+      ->set('news_days', (int) $form_state->getValue('news_days'));
 
     // Only the per-row URL fields that were actually rendered (i.e. rows
     // currently in "Location rows") are in $form_state - trim and drop

@@ -190,3 +190,42 @@ function libcal_gantt_update_10004(): string {
     implode(', ', $added)
   );
 }
+
+/**
+ * Adds the News and events settings.
+ *
+ * A page section's next few events (Drupal\libcal_gantt\Service\NewsEvents):
+ * which calendars to read, the category names that mark a unit's events,
+ * the libraries used while no event carries one of them, and how far ahead
+ * to look. Seeded with the Special Collections values; existing values are
+ * never overwritten. Nothing is shown until a theme asks for the events.
+ */
+function libcal_gantt_update_10005(): string {
+  $config = \Drupal::configFactory()->getEditable('libcal_gantt.settings');
+
+  $defaults = [
+    'news_calendar_ids' => '8030',
+    'news_categories' => 'Special Collections',
+    'news_campus_ids' => '262',
+    'news_days' => 120,
+  ];
+
+  $added = [];
+  foreach ($defaults as $key => $value) {
+    if ($config->get($key) === NULL) {
+      $added[] = $key;
+      $config->set($key, $value);
+    }
+  }
+
+  if (!$added) {
+    return 'News and events settings were already present; nothing to add.';
+  }
+
+  $config->save(TRUE);
+
+  return sprintf(
+    'Added News and events setting(s): %s. Edit them under "News and events" on the module settings form.',
+    implode(', ', $added)
+  );
+}

@@ -36,3 +36,25 @@ services:
       - '@cache.default'
       - '@datetime.time'
       - '@logger.channel.libcal_gantt'
+
+  # A unit's next few events (by category, else by library) with their
+  # forecast, for a page section rather than the chart or the carousel.
+  libcal_gantt.news_events:
+    class: Drupal\libcal_gantt\Service\NewsEvents
+    arguments:
+      - '@libcal_gantt.client'
+      - '@libcal_gantt.weather'
+      - '@config.factory'
+      - '@datetime.time'
+
+  # The latest Instagram post, saved by scripts/instagram_pull.php from
+  # cron. Pages only read State; the token never reaches a web request.
+  libcal_gantt.instagram:
+    class: Drupal\libcal_gantt\Service\InstagramClient
+    arguments:
+      - '@http_client'
+      - '@state'
+      - '@file_system'
+      - '@cache_tags.invalidator'
+      - '@datetime.time'
+      - '@logger.channel.libcal_gantt'

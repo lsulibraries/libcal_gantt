@@ -90,6 +90,18 @@ libcal_gantt.settings:
     on_this_day_cache_ttl:
       type: integer
       label: '"On this day" cache lifetime in seconds'
+    news_calendar_ids:
+      type: string
+      label: 'News and events: LibCal calendar IDs, comma-separated'
+    news_categories:
+      type: string
+      label: 'News and events: category names, comma-separated'
+    news_campus_ids:
+      type: string
+      label: 'News and events: campus IDs used while no event has one of the categories'
+    news_days:
+      type: integer
+      label: 'News and events: days to look ahead'
 
 # Per-block-instance DISPLAY settings, as opposed to the feed settings
 # above. Split this way so the same LibCal feed can be placed twice - a

@@ -21,3 +21,7 @@ weather_contact: ''
 weather_cache_ttl: 1800
 show_on_this_day: false
 on_this_day_cache_ttl: 86400
+news_calendar_ids: '8030'
+news_categories: 'Special Collections'
+news_campus_ids: '262'
+news_days: 120
