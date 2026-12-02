@@ -271,7 +271,9 @@ class LibCalClient {
    * switchable calendar tabs.
    *
    * Format is one tab per line, "<calendar ID>[,<calendar ID>...]|<tab
-   * label>" - e.g. "8030|Events" or "8030,8031|Combined View". Multiple
+   * label>[|no-hours]" - e.g. "8030|Events", "8030,8031|Combined View" or
+   * "16219|Library Displays|no-hours". A trailing "no-hours" sets
+   * showHours to FALSE for that tab and never ends up in the label. Multiple
    * comma-separated IDs on one line are merged into a single tab (same
    * merge behavior the old single `calendar_ids` setting used for
    * everything); most sites will just have one ID per line. Malformed or
@@ -284,8 +286,9 @@ class LibCalClient {
    * tabs, mirroring how parseCampusRows() above keys rows by campus ID
    * rather than by label.
    *
-   * @return array<string, array{label: string, ids: array<int, int>}>
-   *   Ordered (insertion-order-preserved) map of tab key => {label, ids}.
+   * @return array<string, array{label: string, ids: array<int, int>, showHours: bool}>
+   *   Ordered (insertion-order-preserved) map of tab key =>
+   *   {label, ids, showHours}.
    */
   public static function parseCalendars(string $raw): array {
     $calendars = [];
@@ -294,15 +297,27 @@ class LibCalClient {
       if ($line === '' || !str_contains($line, '|')) {
         continue;
       }
-      $parts = explode('|', $line, 2);
-      $label = trim($parts[1] ?? '');
+      $parts = explode('|', $line);
+      $idList = array_shift($parts);
+      // A trailing "no-hours" flag hides building hours on that tab. It
+      // is a flag, not part of the label.
+      $showHours = TRUE;
+      if (count($parts) > 1 && strtolower(trim((string) end($parts))) === 'no-hours') {
+        array_pop($parts);
+        $showHours = FALSE;
+      }
+      $label = trim(implode('|', $parts));
       $ids = array_values(array_unique(array_filter(array_map(
         static fn (string $id): int => (int) trim($id),
-        explode(',', $parts[0])
+        explode(',', $idList)
       ), static fn (int $id): bool => $id > 0)));
 
       if ($ids && $label !== '') {
-        $calendars[(string) $ids[0]] = ['label' => $label, 'ids' => $ids];
+        $calendars[(string) $ids[0]] = [
+          'label' => $label,
+          'ids' => $ids,
+          'showHours' => $showHours,
+        ];
       }
     }
     return $calendars;

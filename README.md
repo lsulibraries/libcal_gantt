@@ -160,6 +160,14 @@ category tag is shown. To change that, edit `CATEGORY_ALLOWLIST` in
 - `/libcal-gantt/events` is public on purpose. It only returns event and hours
   data that LibCal already publishes.
 
+## Changelog
+
+- **2026-12-02:** The `|no-hours` flag on a Calendars line now works. The
+  parser used to keep it in the tab label (the tab read "Library
+  Displays|no-hours") and never set `showHours`, so hours still showed on
+  that tab. A trailing `no-hours` now hides hours and stays out of the label,
+  including the calendar options in Palefire Modular.
+
 ## License
 
 [GPL-2.0-or-later](LICENSE)
