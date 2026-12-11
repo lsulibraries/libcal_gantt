@@ -85,6 +85,9 @@ Two services a theme can call when it builds a page section:
   picked by the News and events settings, each with the day's forecast when
   it is 16 days away or less (the same weather service as the day carousel,
   so Open-Meteo days carry `source: open-meteo` and need its credit).
+  Each event also carries its `description` and `presenter` as plain text,
+  its `audience` names, whether `registration` is required, and `seats` and
+  `seatsLeft` (`NULL` when LibCal sets no limit or gives no count).
 - `libcal_gantt.instagram` → `latest()` returns the post the last pull saved
   (caption, permalink, date, and a local copy of its picture), or `NULL`. Add
   the cache tag `libcal_gantt:instagram` to anything that shows it.
@@ -162,6 +165,11 @@ category tag is shown. To change that, edit `CATEGORY_ALLOWLIST` in
 
 ## Changelog
 
+- **2026-12-11:** News and events: each event from
+  `libcal_gantt.news_events` now carries its description and presenter
+  (plain text), audience, whether registration is required, and the seats
+  left when LibCal gives a limit, so a theme can show them. They come from
+  the same cached events request; nothing new is fetched.
 - **2026-12-02:** The `|no-hours` flag on a Calendars line now works. The
   parser used to keep it in the tab label (the tab read "Library
   Displays|no-hours") and never set `showHours`, so hours still showed on

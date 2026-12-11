@@ -46,7 +46,10 @@ class NewsEvents {
    *   rule is 'category', 'campus' or '' (nothing found). Each event: id,
    *   title, url, location, categories (names), campusId, start and end
    *   (\DateTimeImmutable in the site timezone), allDay, image, imageAlt,
-   *   weather (WeatherClient's summary for its first day, or NULL).
+   *   description and presenter (plain text, '' if none), audience (names),
+   *   registration (bool), seats and seatsLeft (int, or NULL when LibCal
+   *   gives no limit or no count), weather (WeatherClient's summary for its
+   *   first day, or NULL).
    */
   public function upcoming(int $limit = 4): array {
     $config = $this->configFactory->get('libcal_gantt.settings');
@@ -127,6 +130,25 @@ class NewsEvents {
     $url = $raw['url'] ?? '';
     $image = $raw['featured_image'] ?? '';
 
+    $audience = [];
+    foreach ((array) ($raw['audience'] ?? []) as $group) {
+      $name = self::plain((string) (is_array($group) ? ($group['name'] ?? '') : $group));
+      if ($name !== '') {
+        $audience[] = $name;
+      }
+    }
+
+    // Seats: a number, or {total, taken} on some versions of the API.
+    // 0 or nothing means no limit, so no count.
+    $seats = $raw['seats'] ?? NULL;
+    $taken = $raw['seats_taken'] ?? NULL;
+    if (is_array($seats)) {
+      $taken = $seats['taken'] ?? $seats['seats_taken'] ?? $taken;
+      $seats = $seats['total'] ?? $seats['seats'] ?? NULL;
+    }
+    $seats = is_numeric($seats) && (int) $seats > 0 ? (int) $seats : NULL;
+    $left = $seats !== NULL && is_numeric($taken) ? max(0, $seats - (int) $taken) : NULL;
+
     return [
       'id' => (string) ($raw['id'] ?? ''),
       'title' => $title,
@@ -139,7 +161,22 @@ class NewsEvents {
       'allDay' => !empty($raw['allday']),
       'image' => (string) (is_array($image) ? ($image['url'] ?? '') : $image),
       'imageAlt' => trim((string) ($raw['featured_image_alt_text'] ?? '')),
+      'description' => self::plain((string) ($raw['description'] ?? '')),
+      'presenter' => self::plain((string) ($raw['presenter'] ?? '')),
+      'audience' => array_values(array_unique($audience)),
+      'registration' => !empty($raw['registration']),
+      'seats' => $seats,
+      'seatsLeft' => $left,
     ];
+  }
+
+  /**
+   * Plain text from LibCal's HTML: tags out, entities decoded, one line.
+   */
+  protected static function plain(string $html): string {
+    $text = preg_replace('#<(br|/p|/div|/li|/h[1-6])\b[^>]*>#i', ' ', $html) ?? $html;
+    $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5);
+    return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
   }
 
   /**
